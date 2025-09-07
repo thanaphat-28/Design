@@ -1,52 +1,38 @@
-import { createStackNavigator } from "@react-navigation/stack";
+import React from "react";
+import { createNativeStackNavigator } from "@react-navigation/native-stack";
 import { createBottomTabNavigator } from "@react-navigation/bottom-tabs";
-import { Ionicons } from "@expo/vector-icons";
+import { useAuth } from "../App";
 
-// Screens
-import SplashScreen from "../pages/SplashScreen";
-// import WelcomeScreen from "../pages/WelcomeScreen";
-import RegisterScreen from "../pages/RegisterScreen";
-import LoginScreen from "../pages/LoginScreen";
-import DashboardLearning from "../pages/DashboardLearning";
-import DashboardRoutine from "../pages/DashboardRoutine";
+import LOGINSREEN from "../pages/LOGINSREEN";
+import HOMESCREEN from "../pages/HOMESCREEN";
+import ACTIVITY from "../pages/ACTIVITY";
+import PROFILE from "../pages/PROFILE";
+import SETTINGS from "../pages/SETTINGS";
 
-const Stack = createStackNavigator();
+const Stack = createNativeStackNavigator();
 const Tab = createBottomTabNavigator();
 
-// Bottom Tab Navigator
-function DashboardTabs() {
+function MainTabs() {
   return (
-    <Tab.Navigator
-      screenOptions={({ route }) => ({
-        headerShown: false,
-        tabBarActiveTintColor: "#42C9C6",
-        tabBarInactiveTintColor: "gray",
-        tabBarIcon: ({ color, size }) => {
-          let iconName;
-          if (route.name === "Learning") {
-            iconName = "book-outline";
-          } else if (route.name === "Routine") {
-            iconName = "calendar-outline";
-          }
-          return <Ionicons name={iconName} size={size} color={color} />;
-        },
-      })}
-    >
-      <Tab.Screen name="Learning" component={DashboardLearning} />
-      <Tab.Screen name="Routine" component={DashboardRoutine} />
+    <Tab.Navigator>
+      <Tab.Screen name="Home" component={HOMESCREEN} />
+      <Tab.Screen name="Activity" component={ACTIVITY} />
+      <Tab.Screen name="Profile" component={PROFILE} />
+      <Tab.Screen name="Settings" component={SETTINGS} />
     </Tab.Navigator>
   );
 }
 
-// Main Stack Navigator
 export default function Navigations() {
+  const { user } = useAuth();
+
   return (
     <Stack.Navigator screenOptions={{ headerShown: false }}>
-      <Stack.Screen name="Splash" component={SplashScreen} />
-      {/* <Stack.Screen name="Welcome" component={WelcomeScreen} /> */}
-      <Stack.Screen name="Register" component={RegisterScreen} />
-      <Stack.Screen name="Login" component={LoginScreen} />
-      <Stack.Screen name="Dashboard" component={DashboardTabs} />
+      {!user ? (
+        <Stack.Screen name="Login" component={LOGINSREEN} />
+      ) : (
+        <Stack.Screen name="MainTabs" component={MainTabs} />
+      )}
     </Stack.Navigator>
   );
 }
